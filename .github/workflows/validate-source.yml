@@ -1,0 +1,53 @@
+name: Validate Jenixa source
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.zip'
+      - '.github/workflows/validate-source.yml'
+      - 'README.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Extract application source
+        run: |
+          set -e
+          ZIP="$(find . -maxdepth 1 -iname '*.zip' -print -quit)"
+          test -n "$ZIP"
+          mkdir app
+          unzip -q "$ZIP" -d app
+          test -f app/package.json
+          test -f app/pnpm-lock.yaml
+      - name: Install dependencies
+        working-directory: app
+        run: pnpm install --no-frozen-lockfile
+      - name: TypeScript check
+        working-directory: app
+        run: pnpm typecheck
+      - name: Unit tests
+        working-directory: app
+        run: pnpm test
+      - name: Production build
+        working-directory: app
+        run: pnpm build
+      - name: Upload production build output
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jenixa-production-build
+          path: |
+            app/.output/
+            app/dist/
+          if-no-files-found: warn
+          retention-days: 5
