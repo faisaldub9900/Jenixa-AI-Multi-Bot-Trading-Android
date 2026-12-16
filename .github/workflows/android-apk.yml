@@ -66,6 +66,7 @@ jobs:
         working-directory: app
         run: |
           pnpm exec vite build --config vite.android.config.ts
+          if [ -s www/android.html ]; then mv www/android.html www/index.html; fi
           test -s www/index.html
 
       - name: Add Android platform
