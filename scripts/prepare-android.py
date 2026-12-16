@@ -182,6 +182,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [tailwindcss(), viteReact()],
   build: {
+    target: 'chrome79',
     outDir: 'www',
     emptyOutDir: true,
     rollupOptions: {
