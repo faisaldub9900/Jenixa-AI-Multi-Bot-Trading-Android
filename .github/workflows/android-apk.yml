@@ -1,0 +1,111 @@
+name: Build Jenixa AI Multi-Bot Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Jenixa_AI_Multi_Bot_Trading_Android.zip'
+      - 'scripts/prepare-android.py'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract application source
+        run: |
+          set -e
+          mkdir app
+          unzip -q Jenixa_AI_Multi_Bot_Trading_Android.zip -d app
+          test -f app/package.json
+          test -f app/pnpm-lock.yaml
+
+      - name: Prepare local Android app
+        run: python3 scripts/prepare-android.py app
+
+      - name: Install dependencies
+        working-directory: app
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build and generate route tree
+        working-directory: app
+        run: pnpm build
+
+      - name: TypeScript validation
+        working-directory: app
+        run: pnpm typecheck
+
+      - name: Run tests
+        working-directory: app
+        run: pnpm test
+
+      - name: Build offline-capable Android web bundle
+        working-directory: app
+        run: |
+          pnpm exec vite build --config vite.android.config.ts
+          test -s www/index.html
+
+      - name: Add Android platform
+        working-directory: app
+        run: npx cap add android
+
+      - name: Sync Android project
+        working-directory: app
+        run: npx cap sync android
+
+      - name: Apply Jenixa launcher icon
+        working-directory: app
+        run: |
+          set -e
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            density="${pair%%:*}"
+            size="${pair##*:}"
+            dir="android/app/src/main/res/mipmap-${density}"
+            mkdir -p "$dir"
+            convert public/icon-512.png -resize "${size}x${size}" "$dir/ic_launcher.png"
+            convert public/icon-512.png -resize "${size}x${size}" "$dir/ic_launcher_round.png"
+            convert public/icon-512.png -resize "${size}x${size}" "$dir/ic_launcher_foreground.png"
+          done
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@android:color/black" />
+            <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+      - name: Build Android APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jenixa-AI-Multi-Bot-Trading-APK
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
