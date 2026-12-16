@@ -32,15 +32,15 @@ jobs:
       - name: Install dependencies
         working-directory: app
         run: pnpm install --no-frozen-lockfile
+      - name: Generate routes and production build
+        working-directory: app
+        run: pnpm build
       - name: TypeScript check
         working-directory: app
         run: pnpm typecheck
       - name: Unit tests
         working-directory: app
         run: pnpm test
-      - name: Production build
-        working-directory: app
-        run: pnpm build
       - name: Upload production build output
         if: success()
         uses: actions/upload-artifact@v4
