@@ -68,6 +68,7 @@ jobs:
           pnpm exec vite build --config vite.android.config.ts
           if [ -s www/android.html ]; then mv www/android.html www/index.html; fi
           test -s www/index.html
+          node ../scripts/flatten-css-layers.mjs www/assets
 
       - name: Add Android platform
         working-directory: app
