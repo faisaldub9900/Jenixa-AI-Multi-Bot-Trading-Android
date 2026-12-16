@@ -5,9 +5,8 @@ const dir = process.argv[2]
 if (!dir || !fs.existsSync(dir)) throw new Error('CSS asset directory is missing')
 
 function flattenLayers(css) {
-  // CSS cascade layers are unsupported by older Android System WebViews.
-  // Remove only the @layer wrappers while preserving the original rule order.
-  css = css.replace(/@layer\\s+[^;{}]+;/g, '')
+  // Remove cascade-layer wrappers for older Android System WebViews.
+  css = css.replace(/@layer\s+[^;{}]+;/g, '')
   let out = ''
   let i = 0
   let quote = ''
@@ -22,7 +21,7 @@ function flattenLayers(css) {
     }
     if (quote) {
       out += ch
-      if (ch === '\\\\' && i + 1 < css.length) { out += css[i + 1]; i += 2; continue }
+      if (ch === '\\' && i + 1 < css.length) { out += css[i + 1]; i += 2; continue }
       if (ch === quote) quote = ''
       i++; continue
     }
@@ -30,7 +29,7 @@ function flattenLayers(css) {
     if (ch === '"' || ch === "'") { quote = ch; out += ch; i++; continue }
     if (ch === '{') {
       const header = css.slice(headerStart, i).trim()
-      const isLayer = /^@layer\\b/.test(header)
+      const isLayer = /^@layer\b/.test(header)
       stack.push(isLayer)
       if (!isLayer) out += ch
       headerStart = i + 1
