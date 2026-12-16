@@ -21,10 +21,12 @@ jobs:
           find source -maxdepth 4 -type f | sort | head -250
           echo "=== PROJECT MANIFESTS ==="
           find source -maxdepth 5 -type f \( -name package.json -o -name capacitor.config.ts -o -name capacitor.config.json -o -name vite.config.ts -o -name README.md \) -print
-          while IFS= read -r f; do
-            echo "===== $f ====="
-            sed -n '1,220p' "$f"
-          done < <(find source -maxdepth 5 -type f \( -name package.json -o -name capacitor.config.ts -o -name capacitor.config.json -o -name vite.config.ts -o -name README.md \) | sort)
+          for f in source/.github/workflows/build-android-apk.yml source/ANDROID_APK_GUIDE_URDU.txt source/FINAL_BUILD_NOTES.md source/public/manifest.webmanifest source/public/sw.js source/www/index.html source/capacitor.config.ts; do
+            if [ -f "$f" ]; then
+              echo "===== $f ====="
+              sed -n '1,220p' "$f"
+            fi
+          done
       - name: Upload extracted source for review
         uses: actions/upload-artifact@v4
         with:
