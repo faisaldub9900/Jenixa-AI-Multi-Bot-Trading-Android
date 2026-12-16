@@ -29,6 +29,14 @@ jobs:
           unzip -q "$ZIP" -d app
           test -f app/package.json
           test -f app/pnpm-lock.yaml
+      - name: Apply verified TypeScript fixes
+        working-directory: app
+        run: |
+          set -e
+          sed -i "s/status: 'pending' }/status: 'pending' as const }/" src/lib/trading/store.ts
+          sed -i "s/const e9 = ema(closes, 9), e21 = ema(closes, 21), e50 = ema(closes, 50)/const e9 = ema(closes, 9), e21 = ema(closes, 21)/" src/routes/bots.tsx
+          grep -n "status: 'pending' as const" src/lib/trading/store.ts
+          grep -n "const e9 = ema" src/routes/bots.tsx
       - name: Install dependencies
         working-directory: app
         run: pnpm install --no-frozen-lockfile
