@@ -77,6 +77,11 @@ jobs:
         working-directory: app
         run: npx cap sync android
 
+      - name: Install image tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
       - name: Apply Jenixa launcher icon
         working-directory: app
         run: |
