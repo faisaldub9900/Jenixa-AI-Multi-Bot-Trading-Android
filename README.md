@@ -10,3 +10,6 @@ The source archive is being inspected before configuring a reliable Android APK 
 
 ## Build inspection
 GitHub Actions workflow: **Inspect uploaded Android source**.
+
+
+Source inspection and Android/offline build configuration are being validated automatically in GitHub Actions.
