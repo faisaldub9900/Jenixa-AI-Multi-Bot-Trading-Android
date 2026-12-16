@@ -133,6 +133,26 @@ edit("src/lib/trading/feed.ts", patch_feed)
     <title>Jenixa AI Multi-Bot Trading</title>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./favicon-64.png" />
+    <script>
+      (function () {
+        function show(message) {
+          var box = document.getElementById("jenixa-startup-error");
+          if (!box) {
+            box = document.createElement("pre");
+            box.id = "jenixa-startup-error";
+            box.style.cssText = "position:fixed;inset:12px;z-index:999999;overflow:auto;white-space:pre-wrap;background:#160d18;color:#fff;padding:16px;font:14px monospace;border:2px solid #f66;border-radius:10px";
+            document.body.appendChild(box);
+          }
+          box.textContent = "Jenixa startup error:\\n" + message;
+        }
+        window.addEventListener("error", function (event) {
+          show((event.message || "Script error") + (event.filename ? "\\n" + event.filename + ":" + event.lineno : ""));
+        });
+        window.addEventListener("unhandledrejection", function (event) {
+          show(event.reason && (event.reason.stack || event.reason.message) || String(event.reason));
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
