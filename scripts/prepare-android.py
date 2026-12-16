@@ -146,7 +146,7 @@ edit("src/lib/trading/feed.ts", patch_feed)
           box.textContent = "Jenixa startup error:\\n" + message;
         }
         window.addEventListener("error", function (event) {
-          show((event.message || "Script error") + (event.filename ? "\\n" + event.filename + ":" + event.lineno : ""));
+          show((event.message || "Script error") + (event.filename ? "\\n" + event.filename + ":" + event.lineno : "") + (event.error && event.error.stack ? "\\n\\n" + event.error.stack : ""));
         });
         window.addEventListener("unhandledrejection", function (event) {
           show(event.reason && (event.reason.stack || event.reason.message) || String(event.reason));
@@ -182,7 +182,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [tailwindcss(), viteReact()],
   build: {
-    target: 'chrome79',
+    target: 'es2017',
     outDir: 'www',
     emptyOutDir: true,
     rollupOptions: {
