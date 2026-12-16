@@ -1,0 +1,33 @@
+name: Inspect uploaded Android source
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded source ZIP
+        run: |
+          set -e
+          ZIP="$(find . -maxdepth 1 -iname '*.zip' -print -quit)"
+          test -n "$ZIP"
+          mkdir source
+          unzip -q "$ZIP" -d source
+          echo "=== SOURCE FILE TREE ==="
+          find source -maxdepth 4 -type f | sort | head -250
+          echo "=== PROJECT MANIFESTS ==="
+          find source -maxdepth 5 -type f \( -name package.json -o -name capacitor.config.ts -o -name capacitor.config.json -o -name vite.config.ts -o -name README.md \) -print
+          while IFS= read -r f; do
+            echo "===== $f ====="
+            sed -n '1,220p' "$f"
+          done < <(find source -maxdepth 5 -type f \( -name package.json -o -name capacitor.config.ts -o -name capacitor.config.json -o -name vite.config.ts -o -name README.md \) | sort)
+      - name: Upload extracted source for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: jenixa-source-inspection
+          path: source/
+          retention-days: 3
