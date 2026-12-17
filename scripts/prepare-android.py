@@ -160,7 +160,8 @@ edit("src/lib/trading/feed.ts", patch_feed)
   </body>
 </html>
 """)
-(root / "src/android-main.tsx").write_text("""import { createRoot } from 'react-dom/client'
+(root / "src/android-main.tsx").write_text("""import './styles.css'
+import { createRoot } from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { getRouter } from './router'
 
